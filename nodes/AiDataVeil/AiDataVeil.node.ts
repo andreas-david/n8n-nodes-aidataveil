@@ -13,6 +13,9 @@ import { deletePath, getPath, setPath } from '../../lib/path';
 /** Above this size (characters of the token) a warning is added to the Mapping output. */
 const LARGE_TOKEN = 200_000;
 
+// Older n8n versions (before about 1.100) do not have NodeConnectionTypes: fall back to the plain value
+const MAIN = (NodeConnectionTypes as { Main?: 'main' } | undefined)?.Main ?? 'main';
+
 export class AiDataVeil implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'AI Data Veil',
@@ -24,10 +27,10 @@ export class AiDataVeil implements INodeType {
 		description:
 			'Replace names, addresses, emails and other personal data in a text with placeholders. The mapping goes to a separate output, never to the AI',
 		defaults: { name: 'AI Data Veil' },
-		inputs: [NodeConnectionTypes.Main],
+		inputs: [MAIN],
 		// Deliberately not usable as an AI tool: an agent must not be able to call the veil or restore steps itself
 		usableAsTool: undefined,
-		outputs: [NodeConnectionTypes.Main, NodeConnectionTypes.Main],
+		outputs: [MAIN, MAIN],
 		outputNames: ['Veiled', 'Mapping (do not connect to AI)'],
 		credentials: [{ name: 'aiDataVeilApi', required: true }],
 		properties: [

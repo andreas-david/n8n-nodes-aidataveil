@@ -24,6 +24,9 @@ function parseIfJson(value: unknown): unknown {
 	}
 }
 
+// Older n8n versions (before about 1.100) do not have NodeConnectionTypes: fall back to the plain value
+const MAIN = (NodeConnectionTypes as { Main?: 'main' } | undefined)?.Main ?? 'main';
+
 export class AiDataVeilRestore implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'AI Data Veil Restore',
@@ -35,10 +38,10 @@ export class AiDataVeilRestore implements INodeType {
 		description:
 			'Put the real names and values back into a text that came from an AI. Works on your server only, no call to AI Data Veil',
 		defaults: { name: 'AI Data Veil Restore' },
-		inputs: [NodeConnectionTypes.Main],
+		inputs: [MAIN],
 		// Deliberately not usable as an AI tool: an agent must not be able to call the veil or restore steps itself
 		usableAsTool: undefined,
-		outputs: [NodeConnectionTypes.Main],
+		outputs: [MAIN],
 		credentials: [{ name: 'aiDataVeilApi', required: true }],
 		properties: [
 			{
