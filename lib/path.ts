@@ -42,3 +42,29 @@ export function deletePath(obj: Record<string, unknown>, path: string): void {
 	}
 	if (typeof cur === 'object' && cur !== null) delete (cur as Record<string, unknown>)[p[p.length - 1]];
 }
+
+/**
+ * Removes every text in the object that is exactly the given value (at any depth).
+ * Used to take the original text out of the item that goes on to the AI.
+ * Returns how many were removed.
+ */
+export function removeValue(node: unknown, value: string): number {
+	let removed = 0;
+	if (Array.isArray(node)) {
+		for (let i = node.length - 1; i >= 0; i--) {
+			if (node[i] === value) {
+				node.splice(i, 1);
+				removed++;
+			} else removed += removeValue(node[i], value);
+		}
+	} else if (typeof node === 'object' && node !== null) {
+		const obj = node as Record<string, unknown>;
+		for (const k of Object.keys(obj)) {
+			if (obj[k] === value) {
+				delete obj[k];
+				removed++;
+			} else removed += removeValue(obj[k], value);
+		}
+	}
+	return removed;
+}

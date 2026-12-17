@@ -39,7 +39,7 @@
         ],
         "parameters": {
           "operation": "veil",
-          "sourceField": "text",
+          "text": "={{ $json.text }}",
           "language": "en",
           "mode": "technical",
           "outputField": "veiledText",

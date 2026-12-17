@@ -118,3 +118,10 @@ test('resolveMapping accepts a token, a pair list, an object, and the items of o
 	assert.throws(() => resolveMapping('nope', key), { code: 'invalid_format' });
 	assert.throws(() => resolveMapping(undefined, key), { code: 'invalid_format' });
 });
+
+test('removeValue takes the original text out at any depth', async () => {
+	const { removeValue } = await import('../dist/lib/path.js');
+	const item = { chatInput: 'Hi Peter', sessionId: 's1', a: { copy: 'Hi Peter', keep: 'x' }, list: ['Hi Peter', 'y'] };
+	assert.equal(removeValue(item, 'Hi Peter'), 3);
+	assert.deepEqual(item, { sessionId: 's1', a: { keep: 'x' }, list: ['y'] });
+});

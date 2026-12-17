@@ -40,7 +40,7 @@ One input, **two outputs**:
 
 | Parameter | Meaning |
 |---|---|
-| Source Field | The field with the text. Dots for nested fields (`body.message`). The original is removed from the item. |
+| Text | The text to veil, as an expression, for example `{{ $json.chatInput }}`. Fields of the item that hold exactly this text are removed from the first output. Texts that only contain parts of it are not found: drop other fields yourself if needed. |
 | Language | `de`, `en`, `es`, `fr` or `it`. |
 | Replace With | *Placeholders* (`[PERSON_1]`, best for programs and for restoring) or *Invented Names* (readable text, restoring is less exact). |
 | Output Field | Where the veiled text goes (default `veiledText`). |
@@ -91,7 +91,7 @@ AI Data Veil and n8n keep nothing for you. If you set *Mapping Lifetime*, the to
 
 ## Privacy
 
-- **What is sent:** the text of the *Source Field* goes to AI Data Veil (`https://api.aidataveil.eu`, servers in the EU, or your own server if you changed the Server URL) to find the personal data. Texts are processed in memory and not stored. Long texts are kept encrypted until you fetch them (at most 24 hours). Nothing is used for training.
+- **What is sent:** the *Text* goes to AI Data Veil (`https://api.aidataveil.eu`, servers in the EU, or your own server if you changed the Server URL) to find the personal data. Texts are processed in memory and not stored. Long texts are kept encrypted until you fetch them (at most 24 hours). Nothing is used for training.
 - **What is not sent:** the mapping, the token and your Mapping Secret stay in n8n. The Restore node makes no network call.
 - **Not counted as one request:** the credential test.
 - The nodes have no telemetry and no other network calls.

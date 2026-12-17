@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-aidataveil",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "n8n community nodes for AI Data Veil: replace personal data in texts with placeholders before an AI sees them, and put the originals back afterwards. The placeholder mapping never goes to the AI.",
   "license": "MIT",
   "keywords": [

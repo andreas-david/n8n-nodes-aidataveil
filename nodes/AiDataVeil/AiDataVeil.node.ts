@@ -8,7 +8,7 @@ import type {
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { anonymize, friendly } from '../../lib/client';
 import { deriveKey, encryptMapping, newVeilId, toPairs } from '../../lib/mapping';
-import { deletePath, getPath, setPath } from '../../lib/path';
+import { removeValue, setPath } from '../../lib/path';
 
 /** Above this size (characters of the token) a warning is added to the Mapping output. */
 const LARGE_TOKEN = 200_000;
@@ -23,7 +23,7 @@ export class AiDataVeil implements INodeType {
 		icon: { light: 'file:aidataveil.svg', dark: 'file:aidataveil.dark.svg' },
 		group: ['transform'],
 		version: [1],
-		subtitle: '={{ "Veil " + $parameter["sourceField"] }}',
+		subtitle: 'Veil text',
 		description:
 			'Replace names, addresses, emails and other personal data in a text with placeholders. The mapping goes to a separate output, never to the AI',
 		defaults: { name: 'AI Data Veil' },
@@ -57,14 +57,14 @@ export class AiDataVeil implements INodeType {
 				default: 'veil',
 			},
 			{
-				displayName: 'Source Field',
-				name: 'sourceField',
+				displayName: 'Text',
+				name: 'text',
 				type: 'string',
-				default: 'text',
+				typeOptions: { rows: 4 },
+				default: '={{ $json.text }}',
 				required: true,
-				placeholder: 'e.g. text or body.message',
 				description:
-					'Name of the field with the text to veil. Use dots for nested fields. The original is removed from the item unless you keep it under Options',
+					'The text to veil, usually an expression that points to the field with the text. Fields of the item that hold exactly this text are removed from the first output unless you keep them under Options.',
 			},
 			{
 				displayName: 'Language',
@@ -147,7 +147,7 @@ export class AiDataVeil implements INodeType {
 						name: 'keepOriginal',
 						type: 'boolean',
 						default: false,
-						description: 'Whether the source field stays in the first output. Off by default so that nothing after this node can pass the real text to an AI.',
+						description: 'Whether fields that hold the original text stay in the first output. Off by default so that nothing after this node can pass the real text to an AI.',
 					},
 					{
 						displayName: 'Mapping Lifetime (Hours)',
@@ -219,14 +219,11 @@ export class AiDataVeil implements INodeType {
 
 		for (let i = 0; i < items.length; i++) {
 			try {
-				const sourceField = String(this.getNodeParameter('sourceField', i, 'text')).trim();
 				const outputField = String(this.getNodeParameter('outputField', i, 'veiledText')).trim() || 'veiledText';
 				const options = this.getNodeParameter('options', i, {}) as IDataObject;
-				const text = getPath(items[i].json, sourceField);
+				const text = this.getNodeParameter('text', i, '');
 				if (typeof text !== 'string' || text.trim() === '') {
-					throw new NodeOperationError(this.getNode(), `The field "${sourceField}" is empty or is not text`, {
-						itemIndex: i,
-					});
+					throw new NodeOperationError(this.getNode(), 'The text is empty or is not text', { itemIndex: i });
 				}
 
 				const rules = (((options.customRules as IDataObject | undefined)?.rule as IDataObject[] | undefined) ?? [])
@@ -258,7 +255,7 @@ export class AiDataVeil implements INodeType {
 
 				// Output 1 goes on to the AI: the veiled text and counters. No mapping, no token.
 				const json = JSON.parse(JSON.stringify(items[i].json)) as Record<string, unknown>;
-				if (options.keepOriginal !== true) deletePath(json, sourceField);
+				if (options.keepOriginal !== true) removeValue(json, text);
 				setPath(json, outputField, result.text);
 				json.veil_id = id;
 				json.veil_summary = summary;
