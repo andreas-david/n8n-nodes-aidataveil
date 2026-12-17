@@ -1,0 +1,12 @@
+[
+  {
+    "id": "cred1",
+    "name": "AI Data Veil test",
+    "type": "aiDataVeilApi",
+    "data": {
+      "apiKey": "veil_test_key",
+      "baseUrl": "http://127.0.0.1:8787",
+      "mappingSecret": ""
+    }
+  }
+]

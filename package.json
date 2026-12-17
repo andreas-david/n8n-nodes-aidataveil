@@ -1,0 +1,67 @@
+{
+  "name": "n8n-nodes-aidataveil",
+  "version": "0.1.0",
+  "description": "n8n community nodes for AI Data Veil: replace personal data in texts with placeholders before an AI sees them, and put the originals back afterwards. The placeholder mapping never goes to the AI.",
+  "license": "MIT",
+  "keywords": [
+    "n8n-community-node-package",
+    "aidataveil",
+    "ai-data-veil",
+    "pseudonymization",
+    "pseudonymisation",
+    "anonymization",
+    "pii",
+    "gdpr",
+    "privacy",
+    "llm"
+  ],
+  "author": {
+    "name": "Andreas David",
+    "email": "info@aidataveil.eu"
+  },
+  "homepage": "https://aidataveil.eu",
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "n8n-node build && node --test \"test/*.test.mjs\"",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/AiDataVeilApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/AiDataVeil/AiDataVeil.node.js",
+      "dist/nodes/AiDataVeilRestore/AiDataVeilRestore.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2",
+    "@types/node": "^22.0.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andreas-david/n8n-nodes-aidataveil.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andreas-david/n8n-nodes-aidataveil/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

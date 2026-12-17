@@ -1,0 +1,167 @@
+[
+  {
+    "id": "wf1",
+    "name": "Veil e2e",
+    "active": false,
+    "nodes": [
+      {
+        "id": "n1",
+        "name": "Manual",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "n2",
+        "name": "Items",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          200,
+          0
+        ],
+        "parameters": {
+          "jsCode": "\nconst long = Array.from({length: 30}, (_, i) => `Line ${i}: Anna Schmidt met Peter Weber in Berlin (anna@example.com).`).join('\\n');\nreturn [\n  { json: { id: 1, text: 'Please write to Anna Schmidt in Berlin (anna@example.com).' } },\n  { json: { id: 2, text: 'Peter Weber from Hamburg called. Peter Weber wants a reply.' } },\n  { json: { id: 3, text: long } },\n];\n"
+        }
+      },
+      {
+        "id": "n3",
+        "name": "AI Data Veil",
+        "type": "n8n-nodes-aidataveil.aiDataVeil",
+        "typeVersion": 1,
+        "position": [
+          400,
+          0
+        ],
+        "parameters": {
+          "operation": "veil",
+          "sourceField": "text",
+          "language": "en",
+          "mode": "technical",
+          "outputField": "veiledText",
+          "options": {}
+        },
+        "credentials": {
+          "aiDataVeilApi": {
+            "id": "cred1",
+            "name": "AI Data Veil test"
+          }
+        }
+      },
+      {
+        "id": "n4",
+        "name": "Fake AI",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          600,
+          0
+        ],
+        "parameters": {
+          "mode": "runOnceForEachItem",
+          "jsCode": "\n// Plays the AI: it sees only what comes out of the first output of the Veil node.\nconst seen = JSON.stringify($input.item.json);\nreturn { json: { output: 'Answer: ' + $json.veiledText.split('\\n')[0].replace('[PERSON_1]', '[person_1]') + ' / ' + $json.veiledText.length, seen } };\n"
+        }
+      },
+      {
+        "id": "n5",
+        "name": "AI Data Veil Restore",
+        "type": "n8n-nodes-aidataveil.aiDataVeilRestore",
+        "typeVersion": 1,
+        "position": [
+          800,
+          0
+        ],
+        "parameters": {
+          "operation": "restoreText",
+          "text": "={{ $json.output }}",
+          "mapping": "={{ $('AI Data Veil').all(1) }}",
+          "outputField": "restoredText",
+          "options": {}
+        },
+        "credentials": {
+          "aiDataVeilApi": {
+            "id": "cred1",
+            "name": "AI Data Veil test"
+          }
+        }
+      },
+      {
+        "id": "n6",
+        "name": "Check",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1000,
+          0
+        ],
+        "parameters": {
+          "jsCode": "\n// Looks at what the end of the workflow got.\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  out.push({ json: {\n    restoredText: j.restoredText,\n    report: j.veil_restore_report,\n    aiSawOriginal: /Anna|Peter|Berlin|Hamburg|example\\.com/.test(j.seen),\n    aiSawToken: /veil1\\.|veil_token|mapping/.test(j.seen),\n  } });\n}\nreturn out;\n"
+        }
+      }
+    ],
+    "connections": {
+      "Manual": {
+        "main": [
+          [
+            {
+              "node": "Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Items": {
+        "main": [
+          [
+            {
+              "node": "AI Data Veil",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Data Veil": {
+        "main": [
+          [
+            {
+              "node": "Fake AI",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Fake AI": {
+        "main": [
+          [
+            {
+              "node": "AI Data Veil Restore",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Data Veil Restore": {
+        "main": [
+          [
+            {
+              "node": "Check",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {},
+    "pinData": {}
+  }
+]
